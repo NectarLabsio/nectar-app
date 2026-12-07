@@ -10,8 +10,6 @@ const seen = new Map<string, number>();
 
 export async function POST(req: Request) {
   if (NET.id !== "testnet") return Response.json({ error: "The faucet only runs on testnet." }, { status: 404 });
-  const secret = process.env.FAUCET_SECRET;
-  if (!secret) return Response.json({ error: "Faucet not configured." }, { status: 503 });
   let address = "";
   try {
     address = String((await req.json()).address ?? "");
@@ -19,6 +17,8 @@ export async function POST(req: Request) {
     return Response.json({ error: "Bad request." }, { status: 400 });
   }
   if (!StrKey.isValidEd25519PublicKey(address)) return Response.json({ error: "Not a valid Stellar account address." }, { status: 400 });
+  const secret = process.env.FAUCET_SECRET;
+  if (!secret) return Response.json({ error: "Faucet not configured." }, { status: 503 });
   const last = seen.get(address);
   if (last && Date.now() - last < WINDOW_MS) return Response.json({ error: "Already sent to this address in the last 24 hours." }, { status: 429 });
 
