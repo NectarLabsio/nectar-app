@@ -65,7 +65,7 @@ export const TESTNET: NetworkConfig = {
   faucet: true,
 };
 
-/** Filled in from deployments/mainnet.json once the private beta is deployed. */
+/** Filled in from deployments/mainnet-beta.json once the private beta is deployed. */
 export const MAINNET: NetworkConfig | null = null;
 
 /**

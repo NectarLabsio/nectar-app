@@ -37,7 +37,7 @@ APP=http://localhost:3200 node --experimental-strip-types scripts/e2e-write.ts  
 
 ## Networks
 
-`lib/networks.ts` holds the contract addresses per network. `NEXT_PUBLIC_NETWORK=testnet` pins a deployment to testnet. `MAINNET` is filled in from `nectar-contracts/deployments/mainnet.json` when the private beta is deployed. MetaMask (Stellar Snap) is offered on mainnet only.
+`lib/networks.ts` holds the contract addresses per network. `NEXT_PUBLIC_NETWORK=testnet` pins a deployment to testnet. `MAINNET` is filled in from `nectar-contracts/deployments/mainnet-beta.json` when the private beta is deployed. MetaMask (Stellar Snap) is offered on mainnet only.
 
 ## License
 
