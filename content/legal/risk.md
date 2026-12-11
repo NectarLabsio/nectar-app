@@ -16,7 +16,7 @@ Junior absorbs every loss before Senior. A large enough loss can wipe out the Ju
 Senior is protected only up to the size of Junior. A loss larger than Junior's assets reaches Senior.
 
 ## Counterparty and integration risk
-Idle cash is supplied to Blend. If Blend suffers a loss, bad debt or a freeze, part of the pool's assets may be lost or temporarily unavailable, and the admin may write down the adapter (via the 48-hour timelock), which is a realized loss.
+Once Blend supply is enabled, idle cash is supplied to Blend (during the mainnet private beta no supply adapter is set and idle cash stays in the pool). The executors also fill Blend liquidation auctions in every phase. If Blend suffers a loss, bad debt or a freeze, part of the pool's assets may be lost or temporarily unavailable, and the admin may write down the adapter (through the Timelock: 7 days on the mainnet contracts), which is a realized loss.
 
 ## Oracle risk
 Liquidations depend on Reflector prices. The circuit breaker stops executions when feeds are stale or disagree by more than the limit, but a manipulated or wrong price that stays within the limit could still cause a loss on a fill.

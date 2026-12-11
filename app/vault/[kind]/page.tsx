@@ -26,6 +26,7 @@ export default async function Vault({ params }: { params: Promise<{ kind: string
   const total = tvl(s);
   const cash = s.poolCash - s.feesAccrued - s.prepaidTotal;
   const c = s.config;
+  const hasAdapter = s.adapter.address !== null;
   const name = kind === "senior" ? "Senior" : "Junior";
   return (
     <div className="stack-lg">
@@ -51,13 +52,14 @@ export default async function Vault({ params }: { params: Promise<{ kind: string
                 <span className="c-cash" style={{ width: `${total > 0n ? (Number(cash) / Number(total)) * 100 : 0}%` }} />
                 <span className="c-adapter" style={{ width: `${total > 0n ? (Number(s.adapter.principal) / Number(total)) * 100 : 0}%` }} />
               </div>
-              <div className="legend"><span><i className="c-cash" />Cash in pool</span><span><i className="c-adapter" />Blend supply adapter</span></div>
+              <div className="legend"><span><i className="c-cash" />Cash in pool</span>{hasAdapter ? <span><i className="c-adapter" />Blend supply adapter</span> : null}</div>
               <div className="tbl-wrap">
                 <table className="tbl">
                   <thead><tr><th>Allocation</th><th className="r">Amount</th><th className="r">Share</th><th>Limit</th></tr></thead>
                   <tbody>
                     <tr><td>Cash (buffer + free)</td><td className="r num">{fmtAmount(cash > 0n ? cash : 0n, 0)}</td><td className="r num">{fmtPct(cash > 0n ? cash : 0n, total)}</td><td className="small dim">Buffer ≥ {fmtAmount(bufferRequired(s), 0)} ({fmtBps(c?.adapter_buffer_bps ?? 0)})</td></tr>
-                    <tr><td>Blend supply adapter <Addr a={s.adapter.address} /></td><td className="r num">{fmtAmount(s.adapter.principal, 0)}</td><td className="r num">{fmtPct(s.adapter.principal, total)}</td><td className="small dim">Recalled on demand for withdrawals</td></tr>
+                    {hasAdapter ? <tr><td>Blend supply adapter <Addr a={s.adapter.address} /></td><td className="r num">{fmtAmount(s.adapter.principal, 0)}</td><td className="r num">{fmtPct(s.adapter.principal, total)}</td><td className="small dim">Recalled on demand for withdrawals</td></tr>
+                      : <tr><td>Blend supply</td><td className="r num">—</td><td className="r num">—</td><td className="small dim">Off during the beta: no adapter is set, all USDC stays in the pool</td></tr>}
                     {s.lines.map((l) => (
                       <tr key={l.id.toString()}>
                         <td><a className="link" href={`/lines/${l.id}`}>Line #{l.id.toString()}</a> <span className="xs dim">committed</span></td>
@@ -77,7 +79,7 @@ export default async function Vault({ params }: { params: Promise<{ kind: string
             <dl className="kv">
               <dt>Return since launch (share price)</dt><dd className="pos">+{fmtBps(Number(((price - 10_000_000n) * 10_000n) / 10_000_000n), 3)}</dd>
               <dt>Liquidation profit realized (pool)</dt><dd>{fmtAmount(s.lines.reduce((a, l) => a + l.total_profit, 0n))} USDC</dd>
-              <dt>Base yield: Blend supply</dt><dd>{fmtAmount(s.adapter.principal, 0)} USDC supplied</dd>
+              <dt>Base yield: Blend supply</dt><dd>{hasAdapter ? `${fmtAmount(s.adapter.principal, 0)} USDC supplied` : "Off during the beta"}</dd>
               <dt>Premiums prepaid</dt><dd>{fmtAmount(s.prepaidTotal)} USDC</dd>
               <dt>{kind === "junior" ? "Junior weight on premiums and discounts" : "Junior weight (others' share)"}</dt><dd>{c?.junior_weight ?? "—"}×</dd>
             </dl>
@@ -97,7 +99,7 @@ export default async function Vault({ params }: { params: Promise<{ kind: string
             </dl>
             <p className="small dim" style={{ marginTop: 12 }}>
               {kind === "senior"
-                ? "Subordination: any loss from a liquidation or the adapter is written off against Junior first. Senior is only touched once Junior is exhausted."
+                ? `Subordination: any loss from a liquidation${hasAdapter ? " or the adapter" : ""} is written off against Junior first. Senior is only touched once Junior is exhausted.`
                 : "Subordination: Junior absorbs losses first. If a loss exceeds Junior's assets the tranche is wiped and a new epoch starts, so new depositors are not diluted."}{" "}
               <a className="link" href="/legal/risk">Read the risk disclosures</a>.
             </p>

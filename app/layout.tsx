@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://nectarlabs.io"),
   title: { default: "Nectar · Committed liquidity for Stellar lending", template: "%s · Nectar" },
   description:
-    "Nectar pools USDC into senior and junior tranches that commit liquidation capacity to Stellar lending markets. Bonded operators settle liquidations atomically; depositors earn base yield, premiums and liquidation profit.",
+    "Nectar pools USDC into senior and junior tranches that commit liquidation capacity to Stellar lending markets. Bonded operators settle liquidations atomically; depositors earn premiums and liquidation profit.",
   icons: { icon: "/brand/mark-flat-96.png" },
   openGraph: { siteName: "Nectar", type: "website" },
 };

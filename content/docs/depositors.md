@@ -25,6 +25,8 @@ Income arrives from three sources, and the app never blends them into one number
 - **Premiums**: paid by markets that buy commitment lines.
 - **Liquidation profit**: the discount captured on each Blend auction fill.
 
+**Mainnet private beta:** no supply adapter is set, so idle USDC stays in the pool and there is no base yield. Enabling Blend supply later takes a 7-day Timelock proposal, after the audit.
+
 For each income event: `fee = gross × fee_bps`, `keeper = gross × keeper_bps` (liquidation profit only), and the rest is split `junior = net × A_j·w / (A_s + A_j·w)`, senior gets the remainder. The parts always add up to the gross amount.
 
 Launch fees: 0% on base yield, 15% on premiums, 10% on liquidation profit plus 10% to the operator.

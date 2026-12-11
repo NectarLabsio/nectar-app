@@ -34,7 +34,7 @@ export default async function Risk() {
               <Meter value={jr ?? 0} max={10_000} tick={(c?.min_junior_ratio_bps ?? 0) / 100} label="Junior ratio" /></div>
             <div className="stack-sm"><div className="between small"><span>Cash vs required buffer</span><span className="num">{fmtAmount(liq, 0)} / {fmtAmount(buf, 0)}</span></div>
               <Meter value={liq} max={tvl(s)} tick={c ? c.adapter_buffer_bps / 100 : 0} tone={liq < buf ? "warn" : undefined} label="Cash buffer" /></div>
-            <p className="xs faint">Ticks mark the on-chain minimums. The adapter can only be supplied while the buffer holds; withdrawals recall from the adapter automatically.</p>
+            <p className="xs faint">Ticks mark the on-chain minimums. {s.adapter.address !== null ? "The adapter can only be supplied while the buffer holds; withdrawals recall from the adapter automatically." : "No supply adapter is set during the beta, so all USDC stays in the pool."}</p>
           </div>
         </Card>
         <Card title="Oracle circuit breaker" sub="Reflector external feed vs Stellar DEX feed. Anyone can trip it; only the guardian or admin can clear it once prices are fresh.">

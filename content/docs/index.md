@@ -13,7 +13,7 @@ Lending markets are only as safe as their liquidations. When collateral falls fa
 
 ## The three actors
 
-- **Depositors** put USDC into the Senior or Junior tranche and earn base yield, premiums and liquidation profit.
+- **Depositors** put USDC into the Senior or Junior tranche and earn premiums and liquidation profit, plus base yield from Blend supply once it is enabled (it is off during the mainnet beta).
 - **Markets and issuers** buy commitment lines: guaranteed liquidation capacity for their collateral, paid for with a prefunded premium. The house line serves Blend at no premium.
 - **Operators** run the open-source keeper, post a refundable bond, and earn a share of the profit on every liquidation they execute. They never hold depositor funds.
 

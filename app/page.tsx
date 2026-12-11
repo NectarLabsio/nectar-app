@@ -12,8 +12,12 @@ export default async function Home() {
   const stale = s.collateral.some((c) => !c.paused && !c.price);
   const live = s.lines.filter((l) => lineLive(l));
   const pending = s.timelock?.queued.length ?? 0;
+  // The mainnet beta has no supply adapter (ADR 0006): idle USDC stays in the pool and there is no base yield.
+  const hasAdapter = s.adapter.address !== null;
   const vaults = [
-    { kind: "senior", name: "Senior", t: s.senior, cap: s.config?.senior_cap ?? 0n, blurb: "Protected tranche. Earns base yield from the Blend supply adapter plus a share of premiums and liquidation profit. Paid after Junior absorbs losses." },
+    { kind: "senior", name: "Senior", t: s.senior, cap: s.config?.senior_cap ?? 0n, blurb: hasAdapter
+      ? "Protected tranche. Earns base yield from the Blend supply adapter plus a share of premiums and liquidation profit. Paid after Junior absorbs losses."
+      : "Protected tranche. Earns a share of premiums and liquidation profit; idle USDC stays in the pool during the beta. Paid after Junior absorbs losses." },
     { kind: "junior", name: "Junior", t: s.junior, cap: s.config?.junior_cap ?? 0n, blurb: `First-loss tranche. Earns ${s.config?.junior_weight ?? 3}× weight on premiums and liquidation profit in exchange for absorbing losses first.` },
   ] as const;
   return (
@@ -64,7 +68,9 @@ export default async function Home() {
       <div className="grid g3">
         <Card title="How profit is made" sub="Three income sources, never blended">
           <ul className="small dim" style={{ paddingLeft: 18, margin: 0, lineHeight: 1.7 }}>
-            <li><b>Base yield</b>: idle USDC supplied to Blend through the adapter (buffer kept at {fmtBps(s.config?.adapter_buffer_bps ?? 0)} of deposits).</li>
+            {hasAdapter
+              ? <li><b>Base yield</b>: idle USDC supplied to Blend through the adapter (buffer kept at {fmtBps(s.config?.adapter_buffer_bps ?? 0)} of deposits).</li>
+              : <li><b>Base yield</b>: off during the beta. No supply adapter is set, so idle USDC stays in the pool; enabling Blend supply takes a 7-day Timelock proposal after the audit.</li>}
             <li><b>Premiums</b>: markets prepay for committed liquidation capacity.</li>
             <li><b>Liquidation profit</b>: the discount captured when a Blend auction is filled.</li>
           </ul>
@@ -74,14 +80,14 @@ export default async function Home() {
             <dt>Liquidation profit</dt><dd>{fmtAmount(s.lines.reduce((a, l) => a + l.total_profit, 0n))} USDC</dd>
             <dt>Executions</dt><dd>{s.lines.reduce((a, l) => a + l.executions, 0n).toString()}</dd>
             <dt>Protocol fees accrued</dt><dd>{fmtAmount(s.feesAccrued)} USDC</dd>
-            <dt>Supplied to Blend</dt><dd>{fmtAmount(s.adapter.principal, 0)} USDC</dd>
+            <dt>Supplied to Blend</dt><dd>{hasAdapter ? `${fmtAmount(s.adapter.principal, 0)} USDC` : "None (off during the beta)"}</dd>
           </dl>
         </Card>
         <Card title="Safety rails">
           <ul className="small dim" style={{ paddingLeft: 18, margin: 0, lineHeight: 1.7 }}>
             <li>Atomic settlement: capital never leaves the pool across transactions.</li>
             <li>Oracle circuit breaker at {fmtBps(s.collateral[0]?.maxDeviationBps ?? 500)} deviation.</li>
-            <li>48h timelock on every admin change; 7 days for upgrades.</li>
+            <li>{NET.freezeTag === "audit-freeze-v2" ? "48h timelock on every admin change; 7 days for upgrades." : "48h timelock on admin changes; 7 days for upgrades and anything that can move or freeze funds."}</li>
             <li>Guardian can pause deposits, never withdrawals.</li>
           </ul>
         </Card>

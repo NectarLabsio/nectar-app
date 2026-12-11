@@ -21,6 +21,8 @@ If any step fails, nothing happens: no capital moved, no auction filled, no stat
 
 Cash that isn't needed is supplied to Blend through the BlendSupplyAdapter to earn base yield. The pool always keeps a cash buffer (20% of deposits at launch) and recalls from the adapter automatically when a withdrawal needs it.
 
+**Mainnet private beta:** no supply adapter is set, so idle USDC stays in the pool and there is no base yield. Enabling Blend supply later takes a 7-day Timelock proposal, after the audit.
+
 ## What the pool trusts
 
 Only its own USDC balance. The adapter, the executor and the oracle are modules; their return values are never used for settlement. A module that lies or reverts can make an execution fail, but it can't make the pool book money it didn't receive.

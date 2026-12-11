@@ -6,12 +6,20 @@ import { fmtAmount, fmtBps } from "@/lib/format";
 export const revalidate = 60;
 export const metadata: Metadata = { title: "About", description: "Committed liquidity for Stellar lending. Senior and junior USDC tranches fund atomic, bonded liquidations." };
 
+// Mainnet beta: no supply adapter (ADR 0006) and the v2.1 Timelock (7 days for fund-moving calls).
+const BLEND_SUPPLY = Boolean(NET.contracts.adapter);
+const SLOW = NET.freezeTag !== "audit-freeze-v2";
+
 const FAQ: Array<[string, string]> = [
   ["Can an operator take depositor funds?", "No. Capital is lent to an allow-listed executor contract inside one transaction, and the pool checks its own balance before the transaction can complete. If anything is short, everything reverts."],
   ["Can withdrawals be paused?", "No. The guardian can pause deposits and executions, and the circuit breaker stops executions on a collateral, but neither can block a withdrawal."],
-  ["Where does the yield come from?", "Blend supply interest on idle cash, premiums paid by markets for committed capacity, and the discount captured on liquidation fills. Each is reported separately."],
+  ["Where does the yield come from?", BLEND_SUPPLY
+    ? "Blend supply interest on idle cash, premiums paid by markets for committed capacity, and the discount captured on liquidation fills. Each is reported separately."
+    : "Premiums paid by markets for committed capacity, and the discount captured on liquidation fills. Each is reported separately. Blend supply interest on idle cash is off during the beta: no supply adapter is set, so idle USDC stays in the pool."],
   ["Is Nectar audited?", "Not yet. The code is frozen and submitted to the Stellar Audit Bank. The mainnet private beta runs with tight caps until the report is published and remediated."],
-  ["Who controls upgrades?", "A 3-of-5 multisig, through a Timelock: 48 hours for parameter changes, 7 days for upgrades. Every queued action is public."],
+  ["Who controls upgrades?", SLOW
+    ? "A 3-of-5 multisig, through a Timelock: 48 hours for most parameter changes, 7 days for upgrades and anything that can move or freeze funds. Every queued action is public."
+    : "A 3-of-5 multisig, through a Timelock: 48 hours for parameter changes, 7 days for upgrades. Every queued action is public."],
 ];
 
 export default async function About() {
