@@ -8,6 +8,8 @@ permissions:
 jobs:
   app:
     runs-on: ubuntu-latest
+    # The smoke test reads live testnet state; without this the build defaults to mainnet (no lines yet).
+    env: { NEXT_PUBLIC_NETWORK: testnet }
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
