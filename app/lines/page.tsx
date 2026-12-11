@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { NET } from "@/lib/networks";
+import { NET, collateralSymbol } from "@/lib/networks";
 import { getSnapshot, lineHeadroom, lineLive, capacity } from "@/lib/state";
 import { fmtAmount, fmtBps, fmtPct } from "@/lib/format";
 import { Card, Stat, Badge, PageHead, ChainError, Addr, Meter } from "@/components/ui";
@@ -30,7 +30,7 @@ export default async function Lines() {
                   <tr key={l.id.toString()}>
                     <td><a className="link" href={`/lines/${l.id}`}>#{l.id.toString()}</a> {l.params.premium_bps_per_year === 0 ? <span className="xs dim">house</span> : null}</td>
                     <td><Addr a={l.params.market} /> <span className="xs dim">Blend</span></td>
-                    <td>{l.params.collateral === NET.assets.xlm ? "XLM" : <Addr a={l.params.collateral} />}</td>
+                    <td>{collateralSymbol(NET, l.params.collateral)}</td>
                     <td className="r num">{fmtAmount(l.params.notional_cap, 0)}</td>
                     <td className="r num">{fmtAmount(l.params.per_exec_cap, 0)}</td>
                     <td className="r num">{fmtAmount(lineHeadroom(l), 0)}</td>

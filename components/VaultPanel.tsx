@@ -42,6 +42,19 @@ export function VaultPanel({ kind, paused, cooldownSecs, dailyLimit }: { kind: K
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ hash: string; text: string } | null>(null);
   const [faucetMsg, setFaucetMsg] = useState<string | null>(null);
+  // Private beta: deposits through the app are invite-only (withdrawals never are).
+  const [invited, setInvited] = useState<boolean | null>(NET.inviteOnly ? null : true);
+
+  useEffect(() => {
+    if (!NET.inviteOnly || !address) return;
+    let live = true;
+    setInvited(null);
+    fetch("/api/beta/invited", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address }) })
+      .then((r) => r.json())
+      .then((j) => { if (live) setInvited(!!j.invited); })
+      .catch(() => { if (live) setInvited(false); });
+    return () => { live = false; };
+  }, [address]);
 
   const load = useCallback(async () => {
     if (!address) return setMe(null);
@@ -86,6 +99,8 @@ export function VaultPanel({ kind, paused, cooldownSecs, dailyLimit }: { kind: K
   if (!address) reason = null;
   else if (!me) reason = "Loading your account…";
   else if (!me.exists) reason = NET.id === "testnet" ? "Fund this account with testnet XLM first (Friendbot)." : "This account isn't funded yet.";
+  else if (mode === "deposit" && invited === null) reason = "Checking your beta invitation…";
+  else if (mode === "deposit" && !invited) reason = "Deposits are invite-only during the private beta. Withdrawals are always open.";
   else if (!me.trustline) reason = null;
   else if (!amount) reason = "Enter an amount";
   else if (amt === null || amt <= 0n) reason = "Enter a valid amount (up to 7 decimals)";

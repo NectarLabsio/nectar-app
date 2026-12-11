@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { NET } from "@/lib/networks";
+import { NET, collateralSymbol } from "@/lib/networks";
 import { getSnapshot, lineHeadroom, lineLive } from "@/lib/state";
 import { fmtAmount, fmtBps, fmtPct } from "@/lib/format";
 import { Card, Stat, Badge, PageHead, Addr, Meter } from "@/components/ui";
@@ -28,7 +28,7 @@ export default async function LinePage({ params }: { params: Promise<{ id: strin
         <Card title="Terms">
           <dl className="kv">
             <dt>Market</dt><dd><Addr a={p.market} /></dd>
-            <dt>Collateral</dt><dd>{p.collateral === NET.assets.xlm ? "XLM" : ""} <Addr a={p.collateral} /></dd>
+            <dt>Collateral</dt><dd>{collateralSymbol(NET, p.collateral)} <Addr a={p.collateral} /></dd>
             <dt>Executor</dt><dd><Addr a={p.executor} /></dd>
             <dt>Mode</dt><dd>{Number(p.mode) === 0 || (Array.isArray(p.mode) && p.mode[0] === "Atomic") ? "Atomic" : "Hold"}</dd>
             <dt>Discount floor vs oracle</dt><dd>{fmtBps(p.discount_floor_bps)}</dd>

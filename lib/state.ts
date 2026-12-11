@@ -1,6 +1,6 @@
 // Protocol snapshot: everything the public pages show, read from chain in one pass.
 import { read, tryRead, tokenBalance } from "./chain.ts";
-import type { NetworkConfig } from "./networks.ts";
+import { collateralSymbol, type NetworkConfig } from "./networks.ts";
 
 export interface Tranche { assets: bigint; shares: bigint }
 export interface PoolConfig {
@@ -118,7 +118,7 @@ export async function snapshot(net: NetworkConfig): Promise<Snapshot> {
     }
     base.lines = lines;
 
-    const collaterals = Array.from(new Set([net.assets.xlm, ...lines.map((l) => l.params.collateral)]));
+    const collaterals = Array.from(new Set([net.assets.xlm, ...Object.keys(net.assets.collateral), ...lines.map((l) => l.params.collateral)]));
     base.collateral = await Promise.all(
       collaterals.map(async (asset) => {
         const [cfg, p, pausedC, exp] = await Promise.all([
@@ -128,7 +128,7 @@ export async function snapshot(net: NetworkConfig): Promise<Snapshot> {
           tryRead<[bigint, bigint]>(net, c.pool, "collateral_exposure", { collateral: asset }),
         ]);
         return {
-          asset, symbol: asset === net.assets.xlm ? "XLM" : asset.slice(0, 4),
+          asset, symbol: collateralSymbol(net, asset),
           paused: !!pausedC,
           price: p ? { price: p[0], decimals: p[1], timestamp: p[2] } : null,
           maxDeviationBps: cfg?.max_deviation_bps ?? null, maxStalenessSecs: cfg?.max_staleness_secs ?? null,
